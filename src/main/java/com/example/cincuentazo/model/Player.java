@@ -15,6 +15,13 @@ public class Player {
     public ArrayList<Card> getHand(){ return hand; }
 
     /**
+     * Constructor for initializing the player with an empty hand
+     */
+    public Player(){
+        hand = new ArrayList<>();
+    }
+
+    /**
      * Adds a card to the player's hand
      * @param card the card
      */
