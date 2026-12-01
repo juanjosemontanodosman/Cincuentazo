@@ -1,61 +1,67 @@
 package com.example.cincuentazo.model;
-import java.util.ArrayList;
 
+import java.util.ArrayList;
+import java.util.List;
+
+/** Jugador con una mano de cartas. */
 public class Player {
 
-    /** List of cards the player has.
-     * <p>Any card can be selected and be removed/added to the list, so an ArrayList is the most suitable data structure
-     */
-    public ArrayList<Card> hand;
+    private final String name;
+    private final List<Card> hand = new ArrayList<>();
+    private boolean eliminated;
 
-    /**
-     * Public method for accessing the cards in a player's hand
-     * @return An ArrayList with cards
-     */
-    public ArrayList<Card> getHand(){ return hand; }
+    /** @param name nombre del jugador */
+    public Player(String name) { this.name = name; }
 
-    /**
-     * Constructor for initializing the player with an empty hand
-     */
-    public Player(){
-        hand = new ArrayList<>();
+    /** @return nombre del jugador */
+    public String getName() { return name; }
+
+    /** @return copia de la mano actual */
+    public List<Card> getHand() { return new ArrayList<>(hand); }
+
+    /** @param card carta que se agrega a la mano */
+    public void addCard(Card card) { hand.add(card); }
+
+    /** @param card carta que se quita de la mano
+     *  @return true si estaba en la mano */
+    public boolean removeCard(Card card) { return hand.remove(card); }
+
+    /** Vacía la mano y devuelve las cartas que tenía. */
+    public List<Card> clearHand() {
+        List<Card> old = new ArrayList<>(hand);
+        hand.clear();
+        return old;
     }
 
-    /**
-     * Adds a card to the player's hand
-     * @param card the card
-     */
-    public void addCard(Card card){
-        hand.add(card);
-    }
+    /** @return true si el jugador fue eliminado */
+    public boolean isEliminated() { return eliminated; }
+
+    /** @param eliminated nuevo estado de eliminación */
+    public void setEliminated(boolean eliminated) { this.eliminated = eliminated; }
 
     /**
-     * Returns a specific card with an index and removes it from the hand
-     * @param index The index of the selected card
-     * @return The card that was removed
+     * @param sum suma actual de la mesa
+     * @return true si alguna carta de la mano se puede jugar sin pasar de 50
      */
-    public Card removeCard(int index){
-        return hand.remove(index);
-    }
-
-    /**
-     * Returns the card with the lowest value that a player can select
-     * <p> for validating if the player can continue without exceeding the 50 limit
-     * @return The value of such card
-     * @throws UnsupportedOperationException When the player has no cards
-     */
-    public int getLowestValue(){
-        if (hand.size() < 1){
-            throw new UnsupportedOperationException("El jugador no tiene cartas");
+    public boolean hasPlayableCard(int sum) {
+        for (Card c : hand) {
+            if (sum + c.getValue(sum) <= 50) {
+                return true;
+            }
         }
-        int lowest = hand.get(0).getMinValue();
-        for (int i = 0; i < hand.size(); i++){
-            if (hand.get(i).getMinValue() < lowest){
-                // New lowest value
-                lowest = hand.get(i).getMinValue();
+        return false;
+    }
+
+    /**
+     * @return la carta de menor rango de la mano, o null si está vacía
+     */
+    public Card getLowestCard() {
+        Card lowest = null;
+        for (Card c : hand) {
+            if (lowest == null || c.getRank() < lowest.getRank()) {
+                lowest = c;
             }
         }
         return lowest;
     }
-
 }

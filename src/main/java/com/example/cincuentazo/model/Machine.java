@@ -1,18 +1,25 @@
 package com.example.cincuentazo.model;
 
-/**
- * This method selects the card to be played, returns it and removes it from the hand
- */
+/** Jugador controlado por la máquina. */
 public class Machine extends Player {
-    public Card removeCard() {
-        int lowest = 13;
-        int index = 0;
-        for (int i = 0; i < hand.size(); i++){
-            if (hand.get(i).getMinValue() <= lowest){
-                lowest = hand.get(i).getMinValue();
-                index = i;
+
+    /** @param name nombre de la máquina */
+    public Machine(String name) { super(name); }
+
+    /**
+     * Elige una carta válida (que no pase de 50), la de mayor valor posible.
+     *
+     * @param sum suma actual de la mesa
+     * @return carta elegida o null si ninguna es jugable
+     */
+    public Card chooseCard(int sum) {
+        Card best = null;
+        for (Card c : getHand()) {
+            int v = c.getValue(sum);
+            if (sum + v <= 50 && (best == null || v > best.getValue(sum))) {
+                best = c;
             }
         }
-        return super.removeCard(index);
+        return best;
     }
 }

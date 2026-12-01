@@ -1,82 +1,61 @@
 package com.example.cincuentazo.model;
 
-
+/**
+ * Carta de la baraja francesa. Guarda el rango (1 = A ... 13 = K) y el palo.
+ */
 public class Card {
 
-    /** Number or letter of the card*/
-    private final char symbol;
-    /** Suit of the card */
-    private final char suit;
+    /** Palos de la baraja. */
+    public enum Suit { CORAZONES, DIAMANTES, TREBOLES, PICAS }
+
+    private static final String[] SYMBOLS =
+            {"A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"};
+
+    private final int rank;
+    private final Suit suit;
 
     /**
-     * Constructor for setting the symbol (number or letter) and suit of a card
-     * @param suit The suit
-     * @param symbol The symbol (number or letter)
+     * @param rank rango de 1 (A) a 13 (K)
+     * @param suit palo de la carta
      */
-    Card(char suit, char symbol){
+    public Card(int rank, Suit suit) {
+        if (rank < 1 || rank > 13) {
+            throw new IllegalArgumentException("Rango inválido: " + rank);
+        }
+        this.rank = rank;
         this.suit = suit;
-        this.symbol = symbol;
     }
 
+    /** @return rango de la carta (1 a 13) */
+    public int getRank() { return rank; }
+
+    /** @return palo de la carta */
+    public Suit getSuit() { return suit; }
+
+    /** @return símbolo para dibujar la carta: A, 2..10, J, Q, K */
+    public String getSymbol() { return SYMBOLS[rank - 1]; }
+
     /**
-     * Public method for getting the highest possible value of the card
-     * @return Value of the card, with Aces counted as 10s
+     * Valor de la carta según la suma actual de la mesa.
+     * 2-8 y 10 suman su valor, 9 vale 0, J/Q/K restan 10 y
+     * el A vale 10 si no se pasa de 50; si no, vale 1.
+     *
+     * @param currentSum suma actual de la mesa
+     * @return valor que aporta la carta
      */
-    public int getMaxValue(){
-        if (symbol == 'A'){
-            return 10;
+    public int getValue(int currentSum) {
+        if (rank == 1) {
+            return (currentSum + 10 <= 50) ? 10 : 1;
         }
-        else {
-            return getValue();
-        }
-    }
-
-    /**
-     * Public method for getting the lowest possible value of the card
-     * @return Value of the card, with Aces counted as 1s
-     */
-    public int getMinValue(){
-        return getValue();
-    }
-
-    /**
-     * Public method for getting the suit of a card
-     * @return The suit, either Diamantes, Tréboles, Corazones or Picas
-     */
-    public char getSuit(){
-        return suit;
-    }
-
-    /**
-     * Public method for getting the symbol of a card (either a number, a T for ten or a valid letter)
-     * @return The symbol of the card as a character
-     */
-    public char getSymbol(){
-        return symbol;
-    }
-
-    /**
-     * Private method for calculating the value the card has on the sum
-     * @return The numerical value the card adds, where Aces are counted as 1s
-     */
-    private int getValue(){
-        if (symbol == '9'){
+        if (rank == 9) {
             return 0;
         }
-        else if (
-                symbol == 'J' ||
-                        symbol == 'Q' ||
-                        symbol == 'K'
-        ){
+        if (rank >= 11) {
             return -10;
         }
-        else if (symbol == 'A'){
-            return 1;
-        }
-        else if (symbol == 'T'){
-            return 10;
-        }
-        return symbol-'0';
+        return rank; // 2-8 y 10
     }
 
+    @Override
+    public String toString() { return getSymbol() + " de " + suit; }
 }
