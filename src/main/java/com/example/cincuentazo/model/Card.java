@@ -48,6 +48,14 @@ public class Card {
     }
 
     /**
+     * Public method for getting the symbol of a card (either a number, a T for ten or a valid letter)
+     * @return The symbol of the card as a character
+     */
+    public char getSymbol(){
+        return symbol;
+    }
+
+    /**
      * Private method for calculating the value the card has on the sum
      * @return The numerical value the card adds, where Aces are counted as 1s
      */
@@ -64,6 +72,9 @@ public class Card {
         }
         else if (symbol == 'A'){
             return 1;
+        }
+        else if (symbol == 'T'){
+            return 10;
         }
         return symbol-'0';
     }
