@@ -1,125 +1,159 @@
 package com.example.cincuentazo.model;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedList;
+import java.util.List;
 
+/** Lógica del Cincuentazo: mazo, mesa, jugadores, turnos y ganador. */
 public class Model {
 
-    /** Array of integers, stores the indexes of the cards left in the deck in a given order
-     * <p>represents the cards that haven't been drawn, in whatever order they were shuffled
-     */
-    private ArrayDeque<Integer> deck;
-    private ArrayList<Card> cardsOnGame = new ArrayList<>();
-
-    public Player player;
-    public ArrayList<Machine> machines;
-    int turn = 0;
-
-    /** List of all cards in game, with a fixed order
-     * <p>Used for assigning every possible card a unique address in memory and a unique index
-     * This makes operations like shuffling the deck easier
-     */
-    Card[] cards = new Card[52];
+    private final LinkedList<Card> deck = new LinkedList<>();
+    private final List<Card> table = new ArrayList<>();
+    private final Player human = new Player("Jugador");
+    private final List<Machine> machines = new ArrayList<>();
+    private final List<Player> players = new ArrayList<>();
+    private int sum;
 
     /**
-     * Adds every possible index (from 0 to 51) to the deck list in a random order
+     * Crea la partida: baraja, reparte 4 cartas a cada uno y pone la carta inicial.
+     *
+     * @param numMachines número de máquinas (1 a 3)
      */
-    public void shuffle(){
-        deck = new ArrayDeque<>();
-        int newIndex;
-        for (int i = 0; i < 52; i++){
-            do {
-                newIndex = (int) (Math.random() * 52);
-            } while(deck.contains(newIndex));
-            deck.add(newIndex);
+    public Model(int numMachines) {
+        if (numMachines < 1 || numMachines > 3) {
+            throw new IllegalArgumentException("Deben ser 1, 2 o 3 máquinas");
         }
-    }
+        for (int i = 1; i <= numMachines; i++) {
+            machines.add(new Machine("Máquina " + i));
+        }
+        players.add(human);
+        players.addAll(machines);
 
-    /**
-     * Public method for getting the last card in the deck (As in drawing the card on top of a real deck)
-     * @return A Card object, with a suit and a symbol
-     */
-    public Card drawCard(){
-        if (deck.isEmpty()){
-            throw new RuntimeException("No quedan cartas en la baraja");
-        }
-        return cards[deck.poll()];
-    }
-
-    /**
-     * Public method that makes the machines play a card, does nothing on the player's turn
-     * @return False if the sum exceeds 50
-     */
-    public boolean nextTurn(){
-        if (turn == machines.size()){
-            turn = 0;
-            return true;
-        }
-        cardsOnGame.add(machines.get(0).removeCard());
-        if (getSum() > 50){
-            return false;
-        }
-        return true;
-    }
-
-    public int getSum(){
-        int sum = 0;
-        for (Card card: cardsOnGame){
-            sum += card.getMinValue();
-        }
-        return sum;
-    }
-
-    /**
-     * Public method for assigning every player four random cards
-     */
-    public void startGame(){
-        for (Machine m : machines){
-            for (int i = 0; i < 4; i++) {
-                m.addCard(drawCard());
+        for (Card.Suit s : Card.Suit.values()) {
+            for (int r = 1; r <= 13; r++) {
+                deck.add(new Card(r, s));
             }
         }
+        Collections.shuffle(deck);
         for (int i = 0; i < 4; i++) {
-            player.addCard(drawCard());
+            for (Player p : players) {
+                p.addCard(deck.removeFirst());
+            }
         }
+        Card first = deck.removeFirst();
+        table.add(first);
+        sum = first.getValue(0);
+    }
+
+    /** @return suma actual de la mesa */
+    public int getSum() { return sum; }
+
+    /** @return jugador humano */
+    public Player getHuman() { return human; }
+
+    /** @return máquinas de la partida */
+    public List<Machine> getMachines() { return machines; }
+
+    /** @return todos los jugadores (humano primero) */
+    public List<Player> getPlayers() { return players; }
+
+    /** @return última carta de la mesa */
+    public Card getTopCard() { return table.get(table.size() - 1); }
+
+    /** @return cantidad de cartas en el mazo */
+    public int getDeckSize() { return deck.size(); }
+
+    /**
+     * Juega una carta: la quita de la mano y la pone en la mesa.
+     *
+     * @param player jugador que juega
+     * @param card carta jugada
+     * @throws InvalidMoveException si la suma pasaría de 50
+     */
+    public void playCard(Player player, Card card) throws InvalidMoveException {
+        int value = card.getValue(sum);
+        if (sum + value > 50) {
+            throw new InvalidMoveException("La carta " + card + " pasa de 50");
+        }
+        if (!player.removeCard(card)) {
+            throw new InvalidMoveException("La carta no está en la mano");
+        }
+        sum += value;
+        table.add(card);
     }
 
     /**
-     * Initializes every card's value in the cards list
-     * @param botsNumber The number of bots to be added
+     * Toma una carta del mazo; si está vacío rebaraja la mesa (menos la última carta).
+     *
+     * @param player jugador que toma la carta
+     * @return la carta tomada
+     * @throws EmptyDeckException si no hay cartas para tomar
      */
-    Model(int botsNumber){
-
-        machines = new ArrayList<>();
-        for (int i = 0; i < botsNumber; i++)
-        {
-            machines.add(new Machine());
+    public Card drawCard(Player player) {
+        if (deck.isEmpty()) {
+            reshuffleTable();
         }
-        for (int suit = 0; suit < 4; suit++){
-            for (int i = 0; i < 13; i++){
-                char symbol;
-                switch (i+1){
-                    case 1:
-                        symbol = 'A';
-                        break;
-                    case 10:
-                        symbol = 'T'; // T de ten
-                        break;
-                    case 11:
-                        symbol = 'J';
-                        break;
-                    case 12:
-                        symbol = 'Q';
-                        break;
-                    case 13:
-                        symbol = 'K';
-                        break;
-                    default:
-                        symbol = (char)('0'+i+1);
-                        break;
-                }
-                cards[i+suit*13] = new Card((char)suit, symbol);
+        if (deck.isEmpty()) {
+            throw new EmptyDeckException("No quedan cartas");
+        }
+        Card c = deck.removeFirst();
+        player.addCard(c);
+        return c;
+    }
+
+    private void reshuffleTable() {
+        if (table.size() <= 1) {
+            return;
+        }
+        Card top = table.remove(table.size() - 1);
+        List<Card> rest = new ArrayList<>(table);
+        Collections.shuffle(rest);
+        deck.addAll(rest);
+        table.clear();
+        table.add(top);
+    }
+
+    /**
+     * Elimina al jugador y manda sus cartas al final del mazo.
+     *
+     * @param player jugador eliminado
+     */
+    public void eliminate(Player player) {
+        player.setEliminated(true);
+        deck.addAll(player.clearHand());
+    }
+
+    /**
+     * Elimina a los jugadores que no tienen carta jugable.
+     *
+     * @return jugadores eliminados en esta revisión
+     */
+    public List<Player> eliminateStuckPlayers() {
+        List<Player> out = new ArrayList<>();
+        for (Player p : players) {
+            if (!p.isEliminated() && !p.hasPlayableCard(sum)) {
+                eliminate(p);
+                out.add(p);
             }
         }
+        return out;
+    }
+
+    /** @return true si queda un solo jugador sin eliminar */
+    public boolean isGameOver() { return getWinner() != null; }
+
+    /** @return el ganador, o null si aún hay más de un jugador activo */
+    public Player getWinner() {
+        Player w = null;
+        for (Player p : players) {
+            if (!p.isEliminated()) {
+                if (w != null) {
+                    return null;
+                }
+                w = p;
+            }
+        }
+        return w;
     }
 }
