@@ -90,6 +90,7 @@ public class Model {
      */
     Model(int botsNumber){
 
+        machines = new ArrayList<>();
         for (int i = 0; i < botsNumber; i++)
         {
             machines.add(new Machine());
@@ -101,6 +102,9 @@ public class Model {
                     case 1:
                         symbol = 'A';
                         break;
+                    case 10:
+                        symbol = 'T'; // T de ten
+                        break;
                     case 11:
                         symbol = 'J';
                         break;
@@ -111,7 +115,7 @@ public class Model {
                         symbol = 'K';
                         break;
                     default:
-                        symbol = (char)('0'+i);
+                        symbol = (char)('0'+i+1);
                         break;
                 }
                 cards[i+suit*13] = new Card((char)suit, symbol);
