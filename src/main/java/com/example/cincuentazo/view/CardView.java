@@ -1,5 +1,6 @@
 package com.example.cincuentazo.view;
 
+
 import com.example.cincuentazo.model.Card;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
