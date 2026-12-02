@@ -16,7 +16,6 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 
-import java.util.List;
 
 /**
  * Controlador de la pantalla del juego. Conecta el modelo con la vista y
@@ -40,7 +39,7 @@ public class GameController {
     private final Object lock = new Object();
     private Model model;
     private Player human;
-    private int currentIndex;
+    private TurnManager turns;
     private volatile boolean humanTurn;
     private volatile boolean gameOver;
     private ClockThread clock;
@@ -54,7 +53,7 @@ public class GameController {
     public void startGame(int numMachines) {
         model = new Model(numMachines);
         human = model.getHuman();
-        currentIndex = 0;
+        turns = new TurnManager(model);
         gameOver = false;
         clock = new ClockThread(timerLabel);
         clock.start();
@@ -78,8 +77,7 @@ public class GameController {
     /** Empieza el turno del humano; si no puede jugar, queda eliminado. */
     void beginHumanTurn() {
         synchronized (lock) {
-            if (!human.hasPlayableCard(model.getSum())) {
-                model.eliminate(human);
+            if (turns.eliminateIfStuck(human)) {
                 showMessage("No tienes cartas jugables: quedaste eliminado");
                 refresh();
                 if (!checkWinner()) {
@@ -124,23 +122,14 @@ public class GameController {
     /** Avanza al siguiente jugador que no esté eliminado. */
     Player nextActivePlayer() {
         synchronized (lock) {
-            List<Player> players = model.getPlayers();
-            for (int i = 1; i <= players.size(); i++) {
-                int idx = (currentIndex + i) % players.size();
-                if (!players.get(idx).isEliminated()) {
-                    currentIndex = idx;
-                    return players.get(idx);
-                }
-            }
-            return null;
+            return turns.nextActivePlayer();
         }
     }
 
     /** La máquina juega una carta, o queda eliminada si no puede. */
     Card machinePlay(Machine machine) {
         synchronized (lock) {
-            if (!machine.hasPlayableCard(model.getSum())) {
-                model.eliminate(machine);
+            if (turns.eliminateIfStuck(machine)) {
                 showMessage(machine.getName() + " no puede jugar y queda eliminada");
                 refresh();
                 checkWinner();
@@ -179,7 +168,7 @@ public class GameController {
     }
 
     private boolean checkWinner() {
-        Player winner = model.getWinner();
+        Player winner = turns.getWinner();
         if (winner == null) {
             return false;
         }
