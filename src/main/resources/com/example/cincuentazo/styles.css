@@ -109,3 +109,15 @@
     -fx-font-size: 16px;
     -fx-text-fill: white;
 }
+
+
+/* Sombra en todas las cartas */
+.card-view {
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.4), 6, 0, 2, 2);
+}
+
+/* Las cartas de mi mano suben un poco al pasar el mouse */
+#handBox .card-view:hover {
+    -fx-translate-y: -10;
+    -fx-cursor: hand;
+}
