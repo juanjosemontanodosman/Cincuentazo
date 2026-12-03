@@ -6,6 +6,7 @@ import com.example.cincuentazo.model.InvalidMoveException;
 import com.example.cincuentazo.model.Machine;
 import com.example.cincuentazo.model.Model;
 import com.example.cincuentazo.model.Player;
+import com.example.cincuentazo.view.CardView;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -13,8 +14,6 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
 
 
 /**
@@ -220,34 +219,13 @@ public class GameController {
     }
 
     /**
-     * Dibuja una carta sencilla. Si Anthony ya tiene su clase de la vista para
-     * dibujar cartas, se cambia solo este método para usarla.
+     * Dibuja una carta usando la clase CardView de la vista.
+     *
+     * @param card   carta a dibujar (null si va boca abajo)
+     * @param faceUp true si se muestra boca arriba
+     * @return el dibujo de la carta
      */
     private StackPane createCardNode(Card card, boolean faceUp) {
-        Rectangle shape = new Rectangle(60, 85);
-        shape.setArcWidth(10);
-        shape.setArcHeight(10);
-        shape.setStroke(Color.BLACK);
-        StackPane pane = new StackPane(shape);
-        if (faceUp && card != null) {
-            shape.setFill(Color.WHITE);
-            Label text = new Label(card.getSymbol() + suitSymbol(card.getSuit()));
-            boolean red = card.getSuit() == Card.Suit.CORAZONES
-                    || card.getSuit() == Card.Suit.DIAMANTES;
-            text.setTextFill(red ? Color.RED : Color.BLACK);
-            pane.getChildren().add(text);
-        } else {
-            shape.setFill(Color.DARKBLUE);
-        }
-        return pane;
-    }
-
-    private static String suitSymbol(Card.Suit suit) {
-        return switch (suit) {
-            case CORAZONES -> "♥";
-            case DIAMANTES -> "♦";
-            case TREBOLES -> "♣";
-            case PICAS -> "♠";
-        };
+        return new CardView(card, faceUp);
     }
 }
