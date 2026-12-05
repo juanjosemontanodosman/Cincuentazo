@@ -43,7 +43,7 @@ public class Model {
         }
         Card first = deck.removeFirst();
         table.add(first);
-        sum = first.getValue(0);
+        sum = (first.getRank() == 1) ? 1 : first.getValue(0);
     }
 
     /** @return suma actual de la mesa */
